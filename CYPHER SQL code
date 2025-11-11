@@ -1,0 +1,69 @@
+create database Cypher;
+use cypher;
+CREATE TABLE Users (
+    user_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    name TEXT NOT NULL,
+    deposit INTEGER NOT NULL,
+    current_balance INTEGER NOT NULL
+);
+INSERT INTO Users (name, deposit, current_balance) VALUES ('Alice', 2500, 2000);
+INSERT INTO Users (name, deposit, current_balance) VALUES ('Bob', 3000, 2250);
+INSERT INTO Users (name, deposit, current_balance) VALUES ('Charlie', 4500, 3100);
+INSERT INTO Users (name, deposit, current_balance) VALUES ('Diana', 5000, 1800);
+INSERT INTO Users (name, deposit, current_balance) VALUES ('Eve', 2200, 2200);
+select* from  Users;
+CREATE TABLE Games (
+    game_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    name TEXT NOT NULL
+);
+INSERT INTO Games (name) VALUES ('Roulette');
+INSERT INTO Games (name) VALUES ('Blackjack');
+INSERT INTO Games (name) VALUES ('Poker');
+INSERT INTO Games (name) VALUES ('Slots');
+INSERT INTO Games (name) VALUES ('Dice');
+select* from Games;
+CREATE TABLE Sessions (
+    session_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    user_id INTEGER NOT NULL,
+    start_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    end_time DATETIME,
+    initial_balance INTEGER NOT NULL,
+    final_balance INTEGER,
+    FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+INSERT INTO Sessions (user_id, initial_balance, start_time, end_time, final_balance) VALUES (1, 2500, '2024-06-01 14:00:00', '2024-06-01 15:15:22', 2000);
+INSERT INTO Sessions (user_id, initial_balance, start_time, end_time, final_balance) VALUES (2, 3000, '2024-06-01 16:22:00', '2024-06-01 17:00:41', 2250);
+INSERT INTO Sessions (user_id, initial_balance, start_time, end_time, final_balance) VALUES (3, 4500, '2024-06-02 12:35:45', '2024-06-02 13:40:10', 3100);
+INSERT INTO Sessions (user_id, initial_balance, start_time, end_time, final_balance) VALUES (4, 5000, '2024-06-03 10:00:00', NULL, NULL); -- Incomplete session
+INSERT INTO Sessions (user_id, initial_balance, start_time, end_time, final_balance) VALUES (5, 2200, '2024-06-03 11:15:12', '2024-06-03 12:00:00', 2200);
+select* from Sessions;
+
+CREATE TABLE Bets (
+    bet_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    session_id INTEGER NOT NULL,
+    game_id INTEGER NOT NULL,
+    round_number INTEGER NOT NULL,
+    amount INTEGER NOT NULL,
+    outcome TEXT NOT NULL,
+    balance_after INTEGER NOT NULL,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(session_id) REFERENCES Sessions(session_id),
+    FOREIGN KEY(game_id) REFERENCES Games(game_id)
+);
+INSERT INTO Bets (session_id, game_id, round_number, amount, outcome, balance_after, timestamp) VALUES (1, 1, 1, 500, 'Win', 3000, NOW());
+INSERT INTO Bets (session_id, game_id, round_number, amount, outcome, balance_after, timestamp) VALUES (1, 2, 2, 750, 'Lose', 2250, NOW());
+INSERT INTO Bets (session_id, game_id, round_number, amount, outcome, balance_after, timestamp) VALUES (2, 3, 1, 1000, 'Win', 4000, NOW());
+INSERT INTO Bets (session_id, game_id, round_number, amount, outcome, balance_after, timestamp) VALUES (3, 4, 1, 1200, 'Lose', 3300, NOW());
+INSERT INTO Bets (session_id, game_id, round_number, amount, outcome, balance_after, timestamp) VALUES (2, 5, 2, 400, 'Win', 4400, NOW());
+select* from Bets; 
+CREATE TABLE Withdrawals (
+    withdrawal_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    session_id INTEGER NOT NULL,
+    amount INTEGER NOT NULL,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(session_id) REFERENCES Sessions(session_id)
+);
+INSERT INTO Withdrawals (session_id, amount, timestamp) VALUES (1, 500, NOW());
+INSERT INTO Withdrawals (session_id, amount, timestamp) VALUES (2, 1000, NOW());
+INSERT INTO Withdrawals (session_id, amount, timestamp) VALUES (3, 800, NOW());
+select* from Withdrawals;
